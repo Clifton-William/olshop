@@ -3,33 +3,45 @@
 @section('title', 'Riwayat Belanja')
 
 @section('content')
-    <h1>Riwayat Belanja</h1>
+    <div class="container py-4">
+        <h1 class="mb-4 text-center fw-bold" style="color: #E05F1D;">Riwayat Belanja</h1>
 
-    @if ($orders->count() > 0)
-        @foreach ($orders as $order)
-            <div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ccc;">
-                <p><strong>Tanggal:</strong> {{ $order->created_at->format('d M Y H:i') }}</p>
-                <p><strong>Total:</strong> Rp {{ number_format($order->total_price, 0, ',', '.') }}</p>
+        @if ($orders->count() > 0)
+            @foreach ($orders as $order)
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">Pesanan pada {{ $order->created_at->format('d M Y H:i') }}</h5>
+                        <p class="card-text"><strong>Total:</strong> Rp {{ number_format($order->total_price, 0, ',', '.') }}</p>
 
-                <table border="1" cellpadding="5">
-                    <tr>
-                        <th>Produk</th>
-                        <th>Harga</th>
-                        <th>Jumlah</th>
-                        <th>Subtotal</th>
-                    </tr>
-                    @foreach ($order->items as $item)
-                        <tr>
-                            <td>{{ $item->product->nama }}</td>
-                            <td>Rp {{ number_format($item->price, 0, ',', '.') }}</td>
-                            <td>{{ $item->quantity }}</td>
-                            <td>Rp {{ number_format($item->price * $item->quantity, 0, ',', '.') }}</td>
-                        </tr>
-                    @endforeach
-                </table>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm align-middle">
+                                <thead class="table-light text-center">
+                                    <tr>
+                                        <th>Produk</th>
+                                        <th>Harga</th>
+                                        <th>Jumlah</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($order->items as $item)
+                                        <tr>
+                                            <td>{{ $item->product->nama }}</td>
+                                            <td>Rp {{ number_format($item->price, 0, ',', '.') }}</td>
+                                            <td class="text-center">{{ $item->quantity }}</td>
+                                            <td>Rp {{ number_format($item->price * $item->quantity, 0, ',', '.') }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        @else
+            <div class="alert alert-info text-center">
+                Kamu belum pernah berbelanja.
             </div>
-        @endforeach
-    @else
-        <p>Kamu belum pernah berbelanja.</p>
-    @endif
+        @endif
+    </div>
 @endsection

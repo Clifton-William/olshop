@@ -3,33 +3,44 @@
 @section('title', 'Keranjang')
 
 @section('content')
-    <h1>Keranjang Belanja</h1>
+<div class="container py-4">
+    <h1 class="mb-4 text-center fw-bold" style="color: #E05F1D;">Keranjang Belanja</h1>
 
     @if (session('success'))
-        <p style="color: green;">{{ session('success') }}</p>
+        <div class="alert alert-success text-center">
+            {{ session('success') }}
+        </div>
     @endif
 
     @if (count($cart) > 0)
-        <table border="1" cellpadding="5">
-            <tr>
-                <th>Produk</th>
-                <th>Harga</th>
-                <th>Jumlah</th>
-            </tr>
-            @foreach ($cart as $id => $item)
-                <tr>
-                    <td>{{ $item['nama'] }}</td>
-                    <td>Rp {{ number_format($item['harga'], 0, ',', '.') }}</td>
-                    <td>{{ $item['quantity'] }}</td>
-                </tr>
-            @endforeach
-            @if (count($cart) > 0)
-                <form action="/cart/checkout" method="GET">
-                    <button type="submit">Checkout</button>
-                </form>
-            @endif
-        </table>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-light text-center">
+                    <tr>
+                        <th>Produk</th>
+                        <th>Harga</th>
+                        <th>Jumlah</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($cart as $id => $item)
+                        <tr>
+                            <td>{{ $item['nama'] }}</td>
+                            <td>Rp {{ number_format($item['harga'], 0, ',', '.') }}</td>
+                            <td class="text-center">{{ $item['quantity'] }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <form action="/cart/checkout" method="GET" class="text-end mt-3">
+            <button type="submit" class="btn btn-success">Checkout</button>
+        </form>
     @else
-        <p>Keranjang masih kosong.</p>
+        <div class="alert alert-info text-center">
+            Keranjang masih kosong.
+        </div>
     @endif
+</div>
 @endsection

@@ -1,85 +1,62 @@
 <?php
 
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\CartController;
-use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProdukController;
 use Illuminate\Support\Facades\Auth;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
-*/
+use App\Http\Controllers\ProdukController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\Admin\DashboardController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-Route::get('/home', function () {
-    return view('home');
-});
-Route::get('/tentang', function () {
-    return view('tentang');
-});
-Route::get('/kontak', function () {
-    return view('kontak');
-});
-
-Route::get('/cart/checkout', [CartController::class, 'checkoutForm'])->middleware('auth');
-Route::post('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout')->middleware('auth');
-
-
-
-
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/admin/pesanan', [OrderController::class, 'adminIndex']);
-    Route::patch('/admin/pesanan/{order}', [OrderController::class, 'updateStatus'])->name('pesanan.update');
-});
-Route::get('/riwayat', [OrderController::class, 'riwayat'])->middleware('auth');
-
-
-Route::get('/produk', [ProdukController::class, 'index']);
-Route::get('/produk/tambah', [ProdukController::class, 'create']);
-Route::post('/produk/tambah', [ProdukController::class, 'store']);
-Route::get('/produk/edit/{id}', [ProdukController::class, 'edit']);
-Route::post('/produk/update/{id}', [ProdukController::class, 'update']);
-Route::get('/produk/hapus/{id}', [ProdukController::class, 'destroy']);
-
-
-Route::get('/cart', [CartController::class, 'index']);
-Route::post('/cart/add/{id}', [CartController::class, 'add']);
-
-
-
+// Halaman publik
 Route::get('/', function () {
     return redirect('/produk');
 });
 
-Route::get('/admin/dashboard', [DashboardController::class, 'index'])->middleware('admin');
-
-
-
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/admin/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('admin.dashboard');
-    Route::get('/produk', [ProdukController::class, 'index']);
-    Route::get('/produk/tambah', [ProdukController::class, 'create']);
-    Route::post('/produk/store', [ProdukController::class, 'store']);
+Route::get('/home', function () {
+    return view('home');
 });
 
+Route::get('/tentang', function () {
+    return view('tentang');
+});
 
+Route::get('/kontak', function () {
+    return view('kontak');
+});
+
+// Halaman produk (umum: bisa dilihat semua, keranjang hanya oleh user)
+Route::get('/produk', [ProdukController::class, 'index'])->name('produk.index');
+
+// Tambah ke keranjang (hanya user login)
 Route::middleware(['auth'])->group(function () {
+    Route::get('/cart', [CartController::class, 'index']);
+    Route::post('/cart/add/{id}', [CartController::class, 'add']);
+
+    Route::get('/cart/checkout', [CartController::class, 'checkoutForm']);
+    Route::post('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
+
+    Route::get('/riwayat', [OrderController::class, 'riwayat']);
+});
+
+// Area Admin
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+
+    // Produk - hanya admin yang bisa create/update/delete
+    Route::get('/produk/tambah', [ProdukController::class, 'create']);
+    Route::post('/produk/store', [ProdukController::class, 'store']);
     Route::get('/produk/edit/{id}', [ProdukController::class, 'edit']);
     Route::post('/produk/update/{id}', [ProdukController::class, 'update']);
     Route::get('/produk/hapus/{id}', [ProdukController::class, 'destroy']);
+
+    // Pesanan
+    Route::get('/pesanan', [OrderController::class, 'adminIndex'])->name('admin.pesanan');
+    Route::patch('/pesanan/{order}', [OrderController::class, 'updateStatus'])->name('pesanan.update');
 });
 
-
+// Autentikasi
 Auth::routes();
 
+// Default route setelah login
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
